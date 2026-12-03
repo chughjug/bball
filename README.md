@@ -105,6 +105,19 @@ tests/         25 unit tests, no network needed
 python -m unittest discover -s tests
 ```
 
+## Publishing the report to GitHub Pages
+
+`.github/workflows/pages.yml` builds the report and deploys it to Pages on every
+push to `main`, daily at 11:20 UTC, and on demand (`workflow_dispatch`, with an
+optional season input). The workflow installs the real scraper, so the published
+page carries live Basketball Reference data — it falls back to the simulated
+league only if the scrape fails, and the page says so when it does.
+
+Pages must be serving from GitHub Actions. The workflow sets that itself
+(`actions/configure-pages` with `enablement: true`); if the repository is
+private, Pages needs a paid GitHub plan, so make the repository public or flip
+it in **Settings → Pages**.
+
 ## Notes
 
 - A traded player appears once per team in `players_season_totals`;

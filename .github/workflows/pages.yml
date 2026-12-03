@@ -1,0 +1,68 @@
+name: Publish season report
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 11:20 UTC daily - after the previous night's games are on Basketball Reference.
+    - cron: "20 11 * * *"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season end year (e.g. 2026 for 2025-26). Blank = current."
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install basketball_reference_web_scraper
+
+      - name: Run tests
+        run: python -m unittest discover -s tests
+
+      - name: Build the report
+        env:
+          SEASON: ${{ inputs.season }}
+        run: |
+          mkdir -p site
+          args=""
+          if [ -n "$SEASON" ]; then args="--season $SEASON"; fi
+          # Fall back to the simulated league if the scrape fails, so a bad
+          # night upstream doesn't take the site down. The page says which.
+          python -m hoopstat.cli $args report -o site/index.html \
+            || python -m hoopstat.cli $args --demo report -o site/index.html
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
