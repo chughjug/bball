@@ -31,23 +31,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install
-        run: pip install basketball_reference_web_scraper
-
       - name: Run tests
         run: python -m unittest discover -s tests
 
       - name: Build the report
         env:
           SEASON: ${{ inputs.season }}
-        run: |
-          mkdir -p site
-          args=""
-          if [ -n "$SEASON" ]; then args="--season $SEASON"; fi
-          # Fall back to the simulated league if the scrape fails, so a bad
-          # night upstream doesn't take the site down. The page says which.
-          python -m hoopstat.cli $args report -o site/index.html \
-            || python -m hoopstat.cli $args --demo report -o site/index.html
+        run: bash build.sh site
 
       - uses: actions/configure-pages@v5
         with:
