@@ -118,6 +118,24 @@ Pages must be serving from GitHub Actions. The workflow sets that itself
 private, Pages needs a paid GitHub plan, so make the repository public or flip
 it in **Settings → Pages**.
 
+## Publishing to Vercel
+
+Two ways, both already wired up:
+
+**Import the repo** at [vercel.com/new](https://vercel.com/new) — `vercel.json`
+sets the build (`bash build.sh public`) and output directory, so no settings to
+fill in. Vercel then rebuilds on every push to `main`.
+
+**Or deploy from CI**, which also refreshes the site daily on a schedule: add
+`VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` to the repository's
+Actions secrets and `.github/workflows/vercel.yml` builds the page on GitHub's
+runner and ships it as a prebuilt deployment. Without those secrets the job
+skips itself instead of failing.
+
+`build.sh` is the single build entry point for both paths and for Pages: it
+installs the scraper, writes `index.html` for the current season, and falls back
+to the simulated league if the scrape fails.
+
 ## Notes
 
 - A traded player appears once per team in `players_season_totals`;
