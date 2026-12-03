@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hoopstat"
+version = "0.1.0"
+description = "Season analytics and a standalone HTML report, built on basketball_reference_web_scraper"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["basketball_reference_web_scraper>=4.0.0"]
+
+[project.scripts]
+hoopstat = "hoopstat.cli:main"
+
+[tool.setuptools]
+packages = ["hoopstat"]
